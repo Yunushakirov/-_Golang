@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>SERIALS MIR</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #0A0A0A; color: #FFFFFF; font-family: sans-serif; margin: 0; padding: 0; overflow-x: hidden; }
+        .hero-gradient { background: linear-gradient(to top, #0A0A0A 0%, transparent 100%); }
+        .details-gradient { background: linear-gradient(to right, #0A0A0A 20%, rgba(10,10,10,0.8) 50%, transparent 100%); }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Обновленные ссылки на постеры (твои + надежные из базы IMDb)
+        const localData = [
+            { 
+                id: "1", Title: "Игра престолов", Category: "Сериалы", Rating: "9.0", Year: "2011-2019", 
+                ImageURL: "https://images.iptv.rt.ru/images/cc1lufrir4ssk11vlp0g.jpg", 
+                HeroImage: "https://images.iptv.rt.ru/images/cc1lufrir4ssk11vlp0g.jpg", 
+                Description: "К вымышленному континенту Вестерос приближается зима. Семь могущественных семейств ведут смертельную борьбу за Железный трон." 
+            },
+            { 
+                id: "2", Title: "Ход королевы", Category: "Сериалы", Rating: "8.5", Year: "2020", 
+                ImageURL: "https://upload.wikimedia.org/wikipedia/ru/thumb/9/99/%D0%A5%D0%BE%D0%B4_%D0%BA%D0%BE%D1%80%D0%BE%D0%BB%D0%B5%D0%B2%D1%8B_%D0%BF%D0%BE%D1%81%D1%82%D0%B5%D1%80.jpg/960px-%D0%A5%D0%BE%D0%B4_%D0%BA%D0%BE%D1%80%D0%BE%D0%BB%D0%B5%D0%B2%D1%8B_%D0%BF%D0%BE%D1%81%D1%82%D0%B5%D1%80.jpg", 
+                HeroImage: "https://images.unsplash.com/photo-1586521995568-39abaa0c2311?w=1200", 
+                Description: "Штат Кентукки, 1957 год. После смерти матери девятилетняя Элизабет Хармон остается в сиротском приюте, где открывает в себе невероятный талант к шахматам." 
+            },
+            { 
+                id: "3", Title: "Волк с Уолл-стрит", Category: "Фильмы", Rating: "8.7", Year: "2013", 
+                ImageURL: "https://m.media-amazon.com/images/M/MV5BMjIxMjgxNTk0MF5BMl5BanBnXkFtZTgwNjIyOTg2MDE@._V1_FMjpg_UX600_.jpg", 
+                HeroImage: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=1200", 
+                Description: "1987 год. Джордан Белфорт становится брокером в успешном инвестиционном банке и вскоре открывает свою фирму, погружаясь в мир роскоши." 
+            },
+            { 
+                id: "4", Title: "Оппенгеймер", Category: "Фильмы", Rating: "8.9", Year: "2023", 
+                ImageURL: "https://cdn.lifehacker.ru/wp-content/uploads/2023/07/Oppenheimer_1689865350-1024x512.jpg", 
+                HeroImage: "https://cdn.lifehacker.ru/wp-content/uploads/2023/07/Oppenheimer_1689865350-1024x512.jpg", 
+                Description: "История жизни американского физика-теоретика Роберта Оппенгеймера, который во времена Второй мировой войны руководил Манхэттенским проектом." 
+            },
+            { 
+                id: "5", Title: "Интерстеллар", Category: "Фильмы", Rating: "8.6", Year: "2014", 
+                ImageURL: "https://m.media-amazon.com/images/M/MV5BZjdkOTU3MDcgY2IyOS00Y2FlLWE1MWItMmFkYTZmZGU3NGE4XkEyXkFqcGdeQXVyMTMxODk2OTU@._V1_FMjpg_UX600_.jpg", 
+                HeroImage: "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=1200", 
+                Description: "Команда исследователей берет на себя самую важную миссию в истории человечества: путешествие за пределы нашей галактики, чтобы узнать, есть ли у людей будущее среди звезд." 
+            },
+            { 
+                id: "6", Title: "Истребитель демонов", Category: "Аниме", Rating: "8.8", Year: "2019", 
+                ImageURL: "https://m.media-amazon.com/images/M/MV5BZjZjNzI5MDcgY2E4MS00MTY4LWE4M2ItNDhiYmU0MGYyOTM0XkEyXkFqcGdeQXVyNjAwNDUxODI@._V1_FMjpg_UX600_.jpg", 
+                HeroImage: "https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=1200", 
+                Description: "Эпоха Тайсё. Тандзиро Камадо — старший сын в семье, который берет на себя заботу о родных после смерти отца, но однажды сталкивается с демонами." 
+            },
+            { 
+                id: "7", Title: "Джентльмены", Category: "Фильмы", Rating: "8.5", Year: "2019", 
+                ImageURL: "https://m.media-amazon.com/images/M/MV5BMTlkMmVmYTEtNDhlOS00YTFlLWFmOWItNDRlZTFmYTI0OTk4XkEyXkFqcGdeQXVyODkzNTgxMDg@._V1_FMjpg_UX600_.jpg", 
+                HeroImage: "https://images.unsplash.com/photo-1593032465175-481ac7f401a0?w=1200", 
+                Description: "Талантливый выпускник Оксфорда, применив свой уникальный ум и невиданную дерзость, придумал нелегальную схему обогащения." 
+            },
+            { 
+                id: "8", Title: "Зверополис", Category: "Мультфильмы", Rating: "9.0", Year: "2016", 
+                ImageURL: "https://m.media-amazon.com/images/M/MV5BOTMyMjEyNzIzMV5BMl5BanBnXkFtZTgwNzIyNjU0NzE@._V1_FMjpg_UX600_.jpg", 
+                HeroImage: "https://images.unsplash.com/photo-1534447677768-be436bb09401?w=1200", 
+                Description: "Добро пожаловать в Зверополис — современный город, населенный самыми разными животными." 
+            }
+        ];
+
+        function App() {
+            const [screen, setScreen] = useState('home'); 
+            const [content, setContent] = useState(localData);
+            const [selectedItem, setSelectedItem] = useState(null);
+            
+            const [activeCategory, setActiveCategory] = useState('');
+            const [searchInput, setSearchInput] = useState('');
+
+            useEffect(() => {
+                let filtered = localData;
+                if (activeCategory) {
+                    filtered = filtered.filter(item => item.Category === activeCategory);
+                }
+                if (searchInput) {
+                    filtered = filtered.filter(item => item.Title.toLowerCase().includes(searchInput.toLowerCase()));
+                }
+                setContent(filtered);
+            }, [activeCategory, searchInput]);
+
+            const categories = ["Сериалы", "Фильмы", "Мультфильмы", "Аниме"];
+            const heroItem = localData[0];
+
+            const Navbar = () => (
+                <header className="flex items-center justify-between px-10 py-5 bg-black/60 backdrop-blur-md fixed w-full z-50 top-0 border-b border-gray-800">
+                    <div className="text-2xl tracking-widest cursor-pointer" onClick={() => {setScreen('home'); setActiveCategory(''); setSearchInput('');}}>
+                        <span className="font-light">SERIALS</span><span className="font-bold">MIR</span>
+                    </div>
+                    
+                    {screen === 'home' && (
+                        <nav className="hidden md:flex gap-8 text-sm uppercase text-gray-300">
+                            <button onClick={() => setActiveCategory('')} className={`hover:text-white transition ${activeCategory === '' ? 'text-white border-b-2 border-[#E50914]' : ''}`}>Все</button>
+                            {categories.map(cat => (
+                                <button key={cat} onClick={() => setActiveCategory(cat)} className={`hover:text-white transition ${activeCategory === cat ? 'text-white border-b-2 border-[#E50914]' : ''}`}>
+                                    {cat}
+                                </button>
+                            ))}
+                        </nav>
+                    )}
+
+                    {screen === 'home' && (
+                        <div className="flex items-center gap-6">
+                            <div className="flex bg-white rounded-full overflow-hidden h-9">
+                                <input 
+                                    type="text" placeholder="Поиск..." 
+                                    className="px-4 text-black outline-none text-sm w-48"
+                                    value={searchInput} onChange={(e) => setSearchInput(e.target.value)}
+                                />
+                                <button className="bg-[#E50914] hover:bg-red-700 text-white px-5 text-sm font-semibold transition">Найти</button>
+                            </div>
+                            <button className="flex items-center gap-2 hover:text-[#E50914] transition">LOGIN</button>
+                        </div>
+                    )}
+                </header>
+            );
+
+            if (screen === 'home') {
+                return (
+                    <div className="min-h-screen">
+                        <Navbar />
+                        {heroItem && activeCategory === '' && searchInput === '' && (
+                            <div className="relative h-[85vh] w-full cursor-pointer group" onClick={() => {setSelectedItem(heroItem); setScreen('details');}}>
+                                <img src={heroItem.HeroImage} className="absolute inset-0 w-full h-full object-cover transition duration-700 group-hover:scale-105" />
+                                <div className="absolute inset-0 hero-gradient"></div>
+                                <div className="absolute bottom-24 left-10 z-10">
+                                    <h1 className="text-7xl font-bold mb-2 drop-shadow-2xl">{heroItem.Title}</h1>
+                                    <p className="text-xl text-gray-300 max-w-2xl mb-6 drop-shadow-lg">{heroItem.Category} • ★ {heroItem.Rating}</p>
+                                </div>
+                            </div>
+                        )}
+
+                        <main className={`px-10 pb-20 ${heroItem && activeCategory === '' && searchInput === '' ? 'mt-4' : 'mt-32'}`}>
+                            <h2 className="text-3xl font-bold mb-8 border-l-4 border-[#E50914] pl-4">
+                                {searchInput ? `Поиск: "${searchInput}"` : (activeCategory ? activeCategory : "Популярное")}
+                            </h2>
+                            
+                            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6">
+                                {content.map(item => (
+                                    <div key={item.id} onClick={() => {setSelectedItem(item); setScreen('details');}} className="group relative cursor-pointer rounded-lg overflow-hidden border border-gray-800 hover:border-[#E50914] transition duration-300">
+                                        <div className="absolute top-2 right-2 bg-[#E50914] text-xs font-bold px-2 py-1 rounded z-10">{item.Category}</div>
+                                        <img src={item.ImageURL} className="w-full h-80 object-cover group-hover:scale-110 transition duration-500" />
+                                        <div className="absolute inset-0 bg-black/80 opacity-0 group-hover:opacity-100 transition duration-300 flex flex-col justify-end p-4">
+                                            <h3 className="font-bold text-lg">{item.Title}</h3>
+                                            <p className="text-yellow-500 text-sm font-bold mt-1">★ {item.Rating}</p>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </main>
+                    </div>
+                );
+            }
+
+            if (screen === 'details' && selectedItem) {
+                return (
+                    <div className="min-h-screen relative bg-black">
+                        <Navbar />
+                        <div className="absolute inset-0 w-full h-screen">
+                            <img src={selectedItem.HeroImage} className="w-full h-full object-cover opacity-30" />
+                            <div className="absolute inset-0 details-gradient"></div>
+                        </div>
+                        
+                        <div className="relative z-10 pt-48 px-10 max-w-4xl">
+                            <button onClick={() => setScreen('home')} className="mb-6 text-gray-400 hover:text-white flex items-center gap-2 transition">
+                                ← Назад в каталог
+                            </button>
+                            <h1 className="text-6xl font-bold mb-4">{selectedItem.Title}</h1>
+                            
+                            <div className="flex gap-4 items-center mb-8 text-lg">
+                                <span className="text-green-500 font-bold border border-green-500 px-2 py-0.5 rounded">{selectedItem.Rating}</span>
+                                <span className="text-gray-300">{selectedItem.Year}</span>
+                                <span className="text-gray-300">{selectedItem.Category}</span>
+                            </div>
+                            
+                            <p className="text-xl text-gray-300 mb-10 leading-relaxed max-w-2xl">
+                                {selectedItem.Description}
+                            </p>
+                            
+                            <button onClick={() => setScreen('player')} className="bg-[#E50914] hover:bg-red-700 text-white font-bold py-4 px-12 rounded-lg text-xl flex items-center gap-3 transition scale-100 hover:scale-105">
+                                ▶ Смотреть онлайн
+                            </button>
+                        </div>
+                    </div>
+                );
+            }
+
+            if (screen === 'player' && selectedItem) {
+                return (
+                    <div className="min-h-screen bg-black flex flex-col">
+                        <header className="p-6 flex items-center gap-4 border-b border-gray-900">
+                            <button onClick={() => setScreen('details')} className="text-gray-400 hover:text-white px-4 py-2 bg-gray-900 rounded-lg">← Назад</button>
+                            <h2 className="text-xl font-bold text-gray-300">Сейчас играет: <span className="text-white">{selectedItem.Title}</span></h2>
+                        </header>
+                        <div className="flex-grow flex items-center justify-center relative p-10">
+                            <div className="w-full max-w-5xl aspect-video bg-gray-900 rounded-xl border border-gray-800 flex items-center justify-center relative overflow-hidden shadow-2xl shadow-red-900/10">
+                                <img src={selectedItem.HeroImage} className="absolute inset-0 w-full h-full object-cover opacity-20 blur-sm" />
+                                <div className="z-10 w-24 h-24 bg-[#E50914]/80 rounded-full flex items-center justify-center cursor-pointer hover:scale-110 transition hover:bg-[#E50914]">
+                                    <div className="w-0 h-0 border-t-[15px] border-t-transparent border-l-[25px] border-l-white border-b-[15px] border-b-transparent ml-2"></div>
+                                </div>
+                                <div className="absolute bottom-0 w-full h-16 bg-gradient-to-t from-black to-transparent flex items-end px-6 pb-4">
+                                    <div className="w-full h-1.5 bg-gray-700 rounded-full overflow-hidden">
+                                        <div className="w-1/3 h-full bg-[#E50914]"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            return null;
+        }
+        ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    </script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <title>Swagger UI - Cinema Friend</title>
+  <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@4.5.0/swagger-ui.css" />
+  <style>body { margin: 0; padding: 0; }</style>
+</head>
+<body>
+  <div id="swagger-ui"></div>
+  <script src="https://unpkg.com/swagger-ui-dist@4.5.0/swagger-ui-bundle.js"></script>
+  <script>
+    window.onload = () => {
+      window.ui = SwaggerUIBundle({
+        spec: {
+          openapi: "3.0.0",
+          info: { title: "Cinema Friend API", version: "1.0.0", description: "API для бронирования билетов" },
+          servers: [{ url: "http://localhost:8080" }],
+          paths: {
+            "/api/v1/movies": {
+              get: { summary: "Получить список фильмов", responses: { "200": { description: "Успех" } } }
+            },
+            "/api/v1/sessions": {
+              get: { 
+                summary: "Получить сеансы фильма", 
+                parameters: [{ in: "query", name: "movieId", schema: { type: "string" }, required: true, description: "ID фильма" }],
+                responses: { "200": { description: "Успех" } } 
+              }
+            },
+            "/api/v1/book": {
+              post: {
+                summary: "Забронировать место",
+                requestBody: { content: { "application/json": { schema: { type: "object", properties: { sessionId: { type: "string" }, row: { type: "integer" }, seat: { type: "integer" } } } } } },
+                responses: { "201": { description: "Бронь создана" }, "400": { description: "Ошибка" } }
+              }
+            }
+          }
+        },
+        dom_id: '#swagger-ui',
+      });
+    };
+  </script>
+</body>
+</html>
